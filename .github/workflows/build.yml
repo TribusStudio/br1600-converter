@@ -1,0 +1,99 @@
+name: Build
+
+# Every push and PR builds and tests the macOS (Apple Silicon) app and the Windows exe and
+# attaches them to the run. Pushing a tag vX.Y.Z (matching __version__ in br1600/__init__.py)
+# also publishes them as a GitHub Release.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' br1600/__init__.py)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version: $version"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF#refs/tags/v}" != "$version" ]]; then
+            echo "::error::Tag ${GITHUB_REF#refs/tags/} does not match __version__ $version"; exit 1
+          fi
+
+  macos:
+    needs: version
+    runs-on: macos-15   # Apple Silicon (arm64) runner
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build app (runs the tests first)
+        env:
+          PYTHON: python3
+        run: ./build_mac.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: BR1600-to-Logic-${{ needs.version.outputs.version }}-macOS-arm64
+          path: dist/*.zip
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install build tools
+        run: python -m pip install --upgrade pip "pyinstaller>=6.10" "tkinterdnd2>=0.4"
+      - name: Test
+        run: python -m unittest discover -s tests -v
+      - name: Build exe
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name "BR1600-to-Logic-$env:VERSION-Windows-x64" `
+            --collect-all tkinterdnd2 `
+            --distpath dist --workpath build --specpath build `
+            br1600_to_logic.py
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process "dist\BR1600-to-Logic-$env:VERSION-Windows-x64.exe" -ArgumentList "--version" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "exe exited with $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: BR1600-to-Logic-${{ env.VERSION }}-Windows-x64
+          path: dist/*.exe
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ needs.version.outputs.version }}
+          generate_release_notes: true
+          files: artifacts/*
