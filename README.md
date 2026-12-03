@@ -90,6 +90,8 @@ The workflow checks that the tag matches `__version__` and creates a GitHub Rele
 
 To build the Mac app locally, run `./build_mac.sh`. It needs Homebrew `python@3.14` and `python-tk@3.14`, or set `PYTHON=` to another Python that has Tkinter. It creates a private `.venv-build` with PyInstaller and tkinterdnd2, runs the tests, and writes the app and zip to `dist/`.
 
-## Credits
+## Credits and acknowledgement
 
-Based on br1600conv by Lauri Pekkarinen (MIT), the original BR-1600CD to Reaper converter, which first worked out the VR8 audio format and the basics of `EVENTLST.BR2`. This version rewrites the parsing with the corrected layout documented in `br1600/eventlist.py`.
+This application exists because of [br1600conv](https://github.com/Krakenpine/br1600conv) by Lauri Pekkarinen ([@Krakenpine](https://github.com/Krakenpine)), the original BR-1600CD to Reaper converter. It opened the door by working out that `.VR8` files are raw 16-bit 44.1 kHz audio and by doing the first reverse engineering of `EVENTLST.BR2`, showing how the BR-1600 places its takes on the timeline. Everything here builds on that groundwork. Thank you, Lauri.
+
+This version rewrites the parsing with a corrected and extended layout (documented in `br1600/eventlist.py`), and adds the Logic Pro export, the settings manifest and the file inspector. It is released under the same MIT license as the original; see `LICENSE`.
