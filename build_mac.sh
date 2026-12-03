@@ -20,7 +20,7 @@ $VENV/bin/python -m pip install --quiet --upgrade pip "pyinstaller>=6.10" "tkint
 
 $VENV/bin/python -m unittest discover -s tests
 
-rm -rf build "dist/$APP_NAME.app" dist/*.zip
+rm -rf build "dist/$APP_NAME.app" dist/*.zip(N)
 $VENV/bin/python -m PyInstaller \
   --noconfirm --clean --windowed \
   --name "$APP_NAME" \

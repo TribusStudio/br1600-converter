@@ -42,7 +42,7 @@ jobs:
         env:
           PYTHON: python3
         run: ./build_mac.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: BR1600-to-Logic-${{ needs.version.outputs.version }}-macOS-arm64
           path: dist/*.zip
@@ -75,7 +75,7 @@ jobs:
         run: |
           $p = Start-Process "dist\BR1600-to-Logic-$env:VERSION-Windows-x64.exe" -ArgumentList "--version" -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "exe exited with $($p.ExitCode)" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: BR1600-to-Logic-${{ env.VERSION }}-Windows-x64
           path: dist/*.exe
@@ -88,7 +88,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: artifacts
           merge-multiple: true
