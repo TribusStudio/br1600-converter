@@ -33,7 +33,7 @@ def find_raw_audio_files(folder: Path, recursive: bool = False) -> list[Path]:
     return sorted(
         p for p in folder.glob(pattern)
         if p.is_file() and is_raw_audio(p) and not any(part.startswith(".") for part in p.relative_to(folder).parts)
-    )
+    , key=lambda p: p.relative_to(folder).as_posix())  # same order on every OS (Windows paths compare case-insensitively)
 
 
 def wav_path_for(src: Path, out_dir: Path | None = None) -> Path:

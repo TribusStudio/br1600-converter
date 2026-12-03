@@ -20,7 +20,7 @@ jobs:
     outputs:
       version: ${{ steps.v.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: v
         run: |
           version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' br1600/__init__.py)
@@ -32,10 +32,10 @@ jobs:
 
   macos:
     needs: version
-    runs-on: macos-14   # Apple Silicon runner
+    runs-on: macos-15   # Apple Silicon (arm64) runner
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Build app (runs the tests first)
@@ -54,8 +54,8 @@ jobs:
     env:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Install build tools
